@@ -165,6 +165,15 @@ all of your own permissions, or any narrower subset of them.
 A connection cannot be granted a permission you do not hold. The available set is
 bounded by your role on the account.
 
+## Scoping tool calls to a subaccount
+
+Tools for resources a subaccount can own, such as templates, sending domains,
+suppressions, and A/B tests, take an optional `subaccount` input with the
+subaccount's id. The call then reads or changes only that subaccount's resources,
+and creates new ones in it. `0` means the primary account alone. Without it, reads
+cover the primary account and every subaccount, and writes reach only the primary
+account.
+
 ## Tools
 
 The server offers 124 tools in 23 families.
@@ -194,12 +203,3 @@ The server offers 124 tools in 23 families.
 | Users | List and retrieve users, and list pending invites. | `users_list`, `users_get`, `users_list_pending_invites` |
 | Data privacy | Submit right-to-be-forgotten and opt-out requests. | `data_privacy_rtbf_request`, `data_privacy_opt_out_request` |
 | Seeds | Retrieve seed addresses, and configure and check Automatic Inline Seeding. | `seeds_list`, `inline_seeds_config_get`, `inline_seeds_config_create`, `inline_seeds_config_update`, `inline_seeds_status_get`, `inline_seeds_options_get`, `inline_seeds_options_update` |
-
-### Subaccounts
-
-Tools for resources a subaccount can own, such as templates, sending domains,
-suppressions, and A/B tests, take an optional `subaccount` input with the
-subaccount's id. The call then reads or changes only that subaccount's resources,
-and creates new ones in it. `0` means the primary account alone. Without it, reads
-cover the primary account and every subaccount, and writes reach only the primary
-account.
