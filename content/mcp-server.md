@@ -165,17 +165,41 @@ all of your own permissions, or any narrower subset of them.
 A connection cannot be granted a permission you do not hold. The available set is
 bounded by your role on the account.
 
+## Scoping tool calls to a subaccount
+
+Tools for resources a subaccount can own, such as templates, sending domains,
+suppressions, and A/B tests, take an optional `subaccount` input with the
+subaccount's id. The call then reads or changes only that subaccount's resources,
+and creates new ones in it. `0` means the primary account alone. Without it, reads
+cover the primary account and every subaccount, and writes reach only the primary
+account.
+
 ## Tools
+
+The server offers 124 tools in 23 families.
 
 | Family | What it covers | Tools |
 |---|---|---|
-| Transmissions | Send email. | `transmissions_send` |
-| Templates | Create, list, retrieve, update, delete, and preview templates. | `templates_create`, `templates_list`, `templates_get`, `templates_update`, `templates_delete`, `templates_preview` |
-| Suppression lists | Search the suppression list; retrieve, add, update, and remove entries. | `suppression_search`, `suppression_get`, `suppression_upsert_bulk`, `suppression_upsert`, `suppression_delete` |
+| Transmissions | Send email, and cancel a campaign's scheduled transmissions. | `transmissions_send`, `transmissions_delete` |
+| Templates | Create, list, retrieve, update, delete, and preview templates, or preview content without storing it. | `templates_create`, `templates_list`, `templates_get`, `templates_update`, `templates_delete`, `templates_preview`, `templates_preview_inline` |
+| Snippets (Labs) | Create, list, retrieve, update, and delete snippets. | `snippets_list`, `snippets_get`, `snippets_create`, `snippets_update`, `snippets_delete` |
+| A/B testing | Create, schedule, update, cancel, and delete A/B tests and their drafts. | `ab_tests_list`, `ab_tests_get`, `ab_tests_create`, `ab_tests_update`, `ab_tests_cancel`, `ab_tests_delete`, `ab_tests_create_draft`, `ab_tests_get_draft`, `ab_tests_update_draft`, `ab_tests_delete_draft`, `ab_tests_schedule_draft` |
+| Suppression list | Search and count the suppression list; retrieve, add, update, and remove entries. | `suppression_search`, `suppression_summary`, `suppression_get`, `suppression_upsert_bulk`, `suppression_upsert`, `suppression_delete` |
 | Recipient lists | Create, list, retrieve, update, and delete recipient lists. | `recipient_lists_create`, `recipient_lists_list`, `recipient_lists_get`, `recipient_lists_update`, `recipient_lists_delete` |
-| Sending domains | Create, list, retrieve, update, delete, and verify sending domains. | `sending_domains_create`, `sending_domains_list`, `sending_domains_get`, `sending_domains_update`, `sending_domains_delete`, `sending_domains_verify` |
-| Tracking domains | Create, list, retrieve, update, delete, and verify tracking domains. | `tracking_domains_create`, `tracking_domains_list`, `tracking_domains_get`, `tracking_domains_update`, `tracking_domains_delete`, `tracking_domains_verify` |
-| Webhooks | Create, list, retrieve, update, delete, and validate webhooks. | `webhooks_create`, `webhooks_list`, `webhooks_get`, `webhooks_update`, `webhooks_delete`, `webhooks_validate` |
-| Metrics | Deliverability metrics overall and over time, broken out by domain, campaign, or template, plus bounce and rejection reasons. | `metrics_deliverability`, `metrics_deliverability_time_series`, `metrics_deliverability_by_domain`, `metrics_deliverability_by_campaign`, `metrics_deliverability_by_template`, `metrics_bounce_reasons`, `metrics_rejection_reasons` |
-| Message events | Search message events, and fetch sample events. | `events_search_message`, `events_samples_message` |
-| Subaccounts | List, create, retrieve, and update subaccounts. | `subaccounts_list`, `subaccounts_create`, `subaccounts_get`, `subaccounts_update` |
+| Recipient validation | Check one email address before sending to it. | `recipient_validation_single` |
+| Sending domains | Create, list, retrieve, update, delete, and verify sending domains and their DKIM keys. | `sending_domains_create`, `sending_domains_list`, `sending_domains_get`, `sending_domains_update`, `sending_domains_delete`, `sending_domains_verify`, `sending_domains_dkim_keys_list`, `sending_domains_dkim_keys_create`, `sending_domains_dkim_keys_get`, `sending_domains_dkim_keys_update`, `sending_domains_dkim_keys_delete`, `sending_domains_dkim_keys_verify` |
+| Sending IPs | List and retrieve sending IPs; move one to another IP pool or change its auto warmup. | `sending_ips_list`, `sending_ips_get`, `sending_ips_update` |
+| Tracking domains | Create, list, retrieve, update, delete, and verify tracking domains, and manage their TLS certificates. | `tracking_domains_create`, `tracking_domains_list`, `tracking_domains_get`, `tracking_domains_update`, `tracking_domains_delete`, `tracking_domains_verify`, `tracking_domains_check_certificate`, `tracking_domains_enable_certificate` |
+| Webhooks | Create, list, retrieve, update, delete, and validate webhooks; check batch delivery and the event types they carry. | `webhooks_create`, `webhooks_list`, `webhooks_get`, `webhooks_update`, `webhooks_delete`, `webhooks_validate`, `webhooks_batch_status`, `webhooks_events_documentation`, `webhooks_event_samples` |
+| Inbound domains | Create, list, retrieve, and delete inbound domains. | `inbound_domains_create`, `inbound_domains_list`, `inbound_domains_get`, `inbound_domains_delete` |
+| Relay webhooks | Create, list, retrieve, update, delete, and validate relay webhooks. | `relay_webhooks_create`, `relay_webhooks_list`, `relay_webhooks_get`, `relay_webhooks_update`, `relay_webhooks_delete`, `relay_webhooks_validate` |
+| Metrics | Deliverability overall, over time, and broken down by a dimension; engagement by link, deliveries by attempt, inbox-rate benchmarks, and bounce, rejection, and delay reasons. | `metrics_deliverability_summary`, `metrics_deliverability_time_series`, `metrics_deliverability_breakdown`, `metrics_engagement_by_link`, `metrics_deliveries_by_attempt`, `metrics_inbox_rate_benchmark`, `metrics_bounce_reasons`, `metrics_rejection_reasons`, `metrics_bounce_reasons_by_domain`, `metrics_bounce_classification`, `metrics_rejection_reasons_by_domain`, `metrics_delay_reasons`, `metrics_delay_reasons_by_domain`, `metrics_list_filter_values` |
+| Events | Search message events and Events Ingest batch outcomes, fetch sample events, and describe event fields. | `events_search_message`, `events_samples_message`, `events_search_ingest`, `events_documentation_message` |
+| Events Ingest | Describe the fields an on-premises MTA sends to the Events Ingest API, with sample payloads. | `ingest_documentation`, `ingest_samples` |
+| Subaccounts | List, count, create, retrieve, and update subaccounts. | `subaccounts_list`, `subaccounts_summary`, `subaccounts_create`, `subaccounts_get`, `subaccounts_update` |
+| IP pools | Create, list, retrieve, update, and delete IP pools. | `ip_pools_create`, `ip_pools_list`, `ip_pools_get`, `ip_pools_update`, `ip_pools_delete` |
+| Account | Retrieve the account, and change account-wide settings. | `account_get`, `account_update` |
+| Usage | Retrieve usage for messaging and recipient validation in the current billing cycle. | `usage_get` |
+| Users | List and retrieve users, and list pending invites. | `users_list`, `users_get`, `users_list_pending_invites` |
+| Data privacy | Submit right-to-be-forgotten and opt-out requests. | `data_privacy_rtbf_request`, `data_privacy_opt_out_request` |
+| Seeds | Retrieve seed addresses, and configure and check Automatic Inline Seeding. | `seeds_list`, `inline_seeds_config_get`, `inline_seeds_config_create`, `inline_seeds_config_update`, `inline_seeds_status_get`, `inline_seeds_options_get`, `inline_seeds_options_update` |
