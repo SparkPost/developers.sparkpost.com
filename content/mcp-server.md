@@ -203,17 +203,3 @@ subaccount's id. The call then reads or changes only that subaccount's resources
 and creates new ones in it. `0` means the primary account alone. Without it, reads
 cover the primary account and every subaccount, and writes reach only the primary
 account.
-
-### Tools a connection cannot use yet
-
-Some tools need a permission that the consent screen does not offer, so a connection
-cannot call them yet:
-
-- `account_update`, `users_list`, `users_get`, and `users_list_pending_invites` need
-  permissions SparkPost grants only to API keys.
-- `recipient_validation_single` needs a permission SparkPost grants only to API
-  keys, on an account with Recipient Validation.
-- `account_get` cannot be authorized by an Admin user. Users with any other role can
-  authorize it.
-- `seeds_list` needs the Deliverability product on the account, and the inline
-  seeding tools need Deliverability or Inbox Tracker.
