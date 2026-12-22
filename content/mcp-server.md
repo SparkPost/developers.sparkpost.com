@@ -176,12 +176,12 @@ account.
 
 ## Tools
 
-The server offers 124 tools in 23 families.
+The server offers 125 tools in 23 families.
 
 | Family | What it covers | Tools |
 |---|---|---|
 | Transmissions | Send email, and cancel a campaign's scheduled transmissions. | `transmissions_send`, `transmissions_delete` |
-| Templates | Create, list, retrieve, update, delete, and preview templates, or preview content without storing it. | `templates_create`, `templates_list`, `templates_get`, `templates_update`, `templates_delete`, `templates_preview`, `templates_preview_inline` |
+| Templates | Create, list, search, retrieve, update, delete, and preview templates, or preview content without storing it. | `templates_create`, `templates_list`, `templates_search`, `templates_get`, `templates_update`, `templates_delete`, `templates_preview`, `templates_preview_inline` |
 | Snippets (Labs) | Create, list, retrieve, update, and delete snippets. | `snippets_list`, `snippets_get`, `snippets_create`, `snippets_update`, `snippets_delete` |
 | A/B testing | Create, schedule, update, cancel, and delete A/B tests and their drafts. | `ab_tests_list`, `ab_tests_get`, `ab_tests_create`, `ab_tests_update`, `ab_tests_cancel`, `ab_tests_delete`, `ab_tests_create_draft`, `ab_tests_get_draft`, `ab_tests_update_draft`, `ab_tests_delete_draft`, `ab_tests_schedule_draft` |
 | Suppression list | Search and count the suppression list; retrieve, add, update, and remove entries. | `suppression_search`, `suppression_summary`, `suppression_get`, `suppression_upsert_bulk`, `suppression_upsert`, `suppression_delete` |
