@@ -507,17 +507,18 @@ If you have more templates than that, use [Search Templates](#templates-query-se
 
 ### Search Templates [QUERY /v1/templates]
 
-Returns the templates that match a query, one sorted page at a time.
-Each result has the fields of a List all Templates result, without `last_use` and with `status`. A template with an empty name has its ID as its `name`.
-[Search](/api/search/) describes the query language, pagination, limits, and errors, and [Templates fields](/api/search/#header-templates-fields) lists the fields you can search.
+Finds the templates that match a query, and returns them one page at a time.
+[Search](/api/search/) describes the query language, pagination, limits, and errors. [Templates fields](/api/search/#header-templates-fields) lists the fields you can search.
 
-Search results are eventually consistent, and a change typically appears within a few seconds of the write.
-To read a template as you last wrote it, use [Retrieve a Template](#templates-get-retrieve-a-template).
+A result has the same fields as in [List all Templates](#templates-get-list-all-templates), with two differences: it has `status`, and it does not have `last_use`. If a template has no name, `name` is its ID.
+
+Search results are eventually consistent. When you change a template, search typically shows the change within a few seconds.
+To read a template right after you change it, use [Retrieve a Template](#templates-get-retrieve-a-template).
 
 To get the next page, send the same `query` and `sort` again, with `cursor` set to the `next_cursor` of the page you have.
-A response with no `next_cursor` is the last page.
+The last page has no `next_cursor`.
 
-The 400 example is the error for the query `welcome status:nope`: `nope` is not a status, and the value starts at position 15.
+The 400 example is the error for the query `welcome status:nope`. `nope` is not a status, and it starts at position 15.
 
 + Data Structure
     + query (string) - A query in the [search query language](/api/search/#header-query-language). If not provided, matches every template your API key can see.
@@ -525,7 +526,7 @@ The 400 example is the error for the query `welcome status:nope`: `nope` is not 
     + per_page (number) - The number of results on a page, a whole number from 1 to 1,000.
         + Default: `25`
     + cursor (string) - The `next_cursor` from the previous page. If not provided, or set to `initial`, returns the first page.
-    + include (array[string]) - Fields to add to the page. `total_count` adds the number of templates the query matches, counted up to 10,000.
+    + include (array[string]) - Fields to add to the response. `total_count` adds the number of templates the query matches, counted up to 10,000. `highlight` adds [where the query matches](/api/search/#header-highlights) to each result.
 
 
 + Request Search (application/json)

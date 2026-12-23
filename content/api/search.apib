@@ -5,9 +5,9 @@ full: true
 
 # Search
 
-A search is a `QUERY` request to a resource's own collection URL, such as `/api/v1/templates`, with a JSON body.
-`QUERY` is an HTTP method for a safe, idempotent read that carries a request body, like a `GET` with a body.
-`GET` on the same URL keeps its existing meaning, so a search and a list are two separate operations.
+To search a resource, send a `QUERY` request with a JSON body to the resource's collection URL, such as `/api/v1/templates`.
+`QUERY` is an HTTP method for reading data. Like `GET`, it is safe and idempotent, but it has a request body.
+`GET` on the same URL still lists the resource. Search and list are two separate operations.
 
 These resources support search:
 
@@ -15,8 +15,8 @@ These resources support search:
 |-----------|-------------------------------------------------------------|-----------------------------------------|
 | Templates | [Search Templates](/api/templates/#templates-query-search-templates) | [Templates fields](#header-templates-fields) |
 
-Every searchable resource shares the request body, the query language, pagination, the response envelope, and the errors on this page.
-Only the fields differ from one resource to another.
+The request body, query language, pagination, response, and errors on this page are the same for every resource you can search.
+Only the fields differ.
 
 With cURL, set the method with `-X QUERY`:
 
@@ -38,19 +38,29 @@ The body is one JSON object, sent with `Content-Type: application/json`.
 | `sort`     | array of objects | `[{ "field": "last_update_time", "direction": "desc" }]` | Exactly one object, with a `field` and a `direction` of `asc` or `desc`. The resource's field table lists the fields you can sort by. |
 | `per_page` | number           | `25`                                                     | The number of results on a page, a whole number from 1 to 1,000. |
 | `cursor`   | string           | `initial`                                                | The `next_cursor` value from the previous page. Leave it out, or send `initial`, for the first page. |
-| `include`  | array of strings | Adds nothing                                             | Fields to add to the page. The only value is `total_count`, which adds the number of items the query matches. |
+| `include`  | array of strings | Adds nothing                                             | Fields to add to the response. `total_count` adds the number of items the query matches. `highlight` adds [where the query matches](#header-highlights) to each result. |
 
-A field sent as JSON `null` takes its default, and so does an empty `sort` array.
-Unknown fields are ignored.
-A body that sends the same key twice in one object is a 400, and so is a `sort` array with two or more objects or an `include` value other than `total_count`.
-The body is limited to 64 KB, and a larger body is a 413.
+If a field is `null`, or `sort` is an empty array, search uses the default.
+Search ignores unknown fields.
+
+Each of these is a 400:
+
+* an object that has the same key twice
+* a `sort` array with two or more objects
+* an `include` value other than `total_count` or `highlight`
+
+The body can be up to 64 KiB. A larger body is a 413.
 
 ## Query language
 
 A query is one or more terms, separated by whitespace.
-A term is a **qualifier**, such as `status:published`, which restricts one field, or **bare text**, such as `welcome`, which has no field in front of it.
-You can join terms with `AND`, `OR`, `NOT`, and parentheses.
-An empty query, or one that holds only whitespace, matches every item your API key can see.
+There are two kinds of term:
+
+* A **qualifier** searches one field, such as `status:published`.
+* **Bare text** has no field in front of it, such as `welcome`. It searches several fields at once.
+
+You can combine terms with `AND`, `OR`, `NOT`, and parentheses.
+An empty query, or one with only whitespace, matches every item your API key can see.
 
 These queries all search Templates:
 
@@ -66,14 +76,14 @@ These queries all search Templates:
 | `-status:draft last_update_time:>=2026-01-01`                | are not drafts and were last updated on or after 1 January 2026 |
 | `last_update_time:2026-01-01..2026-06-30`                    | were last updated between 1 January and 30 June 2026, both days included |
 
-### Two operators
+### Operators
 
 A qualifier is a field name, an operator, and a value, with no whitespace between them.
 Every operator starts with a colon:
 
 * `:=` matches the whole value, on every field type.
-* `:` matches as much as the field's type allows, which the table shows for each type.
-* `:>`, `:>=`, `:<`, `:<=`, and `:a..b` compare, on `number` and `date` fields.
+* `:` matches part of a `string` field, and the whole value of most other types. The table shows what it matches for each type.
+* `:>`, `:>=`, `:<`, `:<=`, and `:a..b` compare values on `number` and `date` fields.
 
 | Field type | `:` matches                      | `:=` matches       | `:>`, `:>=`, `:<`, `:<=`, and `..` |
 |------------|----------------------------------|--------------------|------------------------------------|
@@ -84,63 +94,64 @@ Every operator starts with a colon:
 | `number`   | the value                        | the same as `:`    | yes                                |
 | `date`     | the day or the instant the value names | the same as `:` | yes, against the edges of that day or instant |
 
-Every match is case-insensitive, `:=` included, so `name:WELC` and `status:Draft` work.
-A `:` match on a `string` field finds a part of any length, so `name:w` finds every template with a `w` in its name.
-An operator that a field's type does not accept is a 400 that names the operators it does accept.
+Matching ignores case, even with `:=`, so `name:WELC` and `status:Draft` work.
+On a `string` field, `:` matches a part of any length, so `name:w` finds every template with a `w` in its name.
+If a field's type does not accept an operator, the request is a 400, and the error names the operators the field accepts.
 For example, `name:>x` is a 400.
 
-A `=` with no colon in front of it is ordinary text, so `id=welcome` is bare text that searches for `id=welcome`.
-A field name and `=` directly before a quote is a 400 that suggests `:=`, so `name="welcome email"` is a 400 at the `=`.
+Without a colon in front of it, `=` is ordinary text, so `id=welcome` is bare text that searches for `id=welcome`.
+The exception is a field name and `=` directly before a quote, such as `name="welcome email"`. That is a 400 at the `=`, and the error suggests `:=`.
 
-A field's type is fixed.
-The field tables at the end of this page list each field with its type.
+The field tables at the end of this page list the type of each field.
 
 ### Bare text
 
 Bare text is a word, or a quoted value, with no field in front of it.
-It searches each of the resource's Default fields with `:`, and matches when any one of them matches.
+It searches each of the resource's Default fields with `:`, and an item matches when any one of those fields matches.
 For Templates, the Default fields are `name`, `id`, `subaccount_id`, and `description`, so `welc` searches the same fields as `(name:welc OR id:welc OR subaccount_id:welc OR description:welc)`.
-When your API key cannot query a Default field, bare text skips that field instead of failing.
+If your API key cannot query a Default field, bare text skips that field.
 
-Two words separated by whitespace are two terms, and a match needs both.
-So `welcome email` finds `Email for welcome series`, with the words in any order and in any fields.
-Quote the words to search for them together: `"welcome email"` finds the two words next to each other and in that order.
-The quoted value is a match on any part of a field, not on whole words, so `"welcome email"` also finds `prewelcome emails`.
+Two words separated by whitespace are two terms, and an item must match both.
+The words can be in any order and in different fields, so `welcome email` finds `Email for welcome series`.
 
-A lowercase `or` is text like any other word.
-So `welcome or onboarding` is three terms that a match needs all of, and one of them searches for `or`.
+To search for words together, quote them. `"welcome email"` finds the two words next to each other and in that order.
+A quoted value matches any part of a field, not only whole words, so `"welcome email"` also finds `prewelcome emails`.
+
+In lowercase, `or` is a word like any other.
+So `welcome or onboarding` is three terms, and an item must match all three, including `or`.
 
 ### Quotes only delimit a value
 
-Quotes mark where a value starts and ends, so the value can hold whitespace or a special character.
+Quotes mark where a value starts and ends, so the value can contain whitespace or a special character.
 Quotes do not change how a value matches:
 
-* `name:"welcome email"` is a partial match on a value that holds a space. It is not a phrase match on whole words, so it finds `Big welcome emails`.
-* Quoting never makes a match case-sensitive. `name:"Welcome Email"` and `name:"welcome email"` find the same templates.
+* A quoted value still matches part of a field, not whole words. `name:"welcome email"` finds `Big welcome emails`.
+* A quoted value still ignores case. `name:"Welcome Email"` and `name:"welcome email"` find the same templates.
 
 To match a whole value, use `:=`: `name:="welcome email"` finds only the template named `welcome email`, in any case.
 
 ### Escape special characters
 
 These characters have a special meaning outside quotes: `"`, `\`, `(`, `)`, and `:`.
-To search for text that holds one of them, put the text in double quotes: `name:"Re: welcome"`.
+To search for text that contains one of them, put the text in double quotes: `name:"Re: welcome"`.
 
 Inside a qualifier value, these characters also have a special meaning: `,`, `<`, `>`, `*`, `?`, `/`, and the sequence `..`.
-Quote a value that holds one of them: `name:"a/b test"`.
+Quote a value that contains one of them: `name:"a/b test"`.
 In bare text they are ordinary characters, so `welcome,email` is one search for the text `welcome,email`.
 
 Every other character is ordinary text, so `Don't miss out`, `[Draft] Welcome`, and `2+2=4` need no quotes.
 A `~` directly after the colon of a qualifier is a 400.
 
 Inside quotes, `\"` is a double quote and `\\` is a backslash.
-Any other backslash sequence is a 400, and so is an empty pair of quotes, except after `:=`.
+Any other backslash sequence is a 400.
+An empty pair of quotes is also a 400, except after `:=`.
 
-A quoted value can hold a tab.
-It cannot hold a carriage return or a line feed, so no query matches across a line break.
-To find a description that holds a line break, search for text on one side of it.
+A quoted value can contain a tab.
+It cannot contain a carriage return or a line feed, so no query matches across a line break.
+To find a description that has a line break, search for text on one side of it.
 
 Whitespace is a space, a tab, a carriage return, or a line feed.
-Any other space character is a 400 wherever it appears, which includes the non-breaking space that text copied from a web page can carry.
+Any other space character is a 400 wherever it appears. One example is the non-breaking space, which text copied from a web page can contain.
 Invisible characters are a 400 too: control characters, the zero-width and invisible formatting characters U+00AD, U+200B, U+2060, and U+FEFF, and the bidirectional control characters.
 U+200D and U+FE0F are ordinary characters, so an emoji sequence that uses them is one word.
 
@@ -148,8 +159,9 @@ Whitespace is not allowed around `:`, `:=`, `,`, `..`, or a comparison operator,
 
 ### Lists
 
-A `,` between values is an `OR` of those values on one field: `status:draft,published` matches either status.
-A list holds at most 50 values, and a value must follow each `,` directly.
+A list matches any of its values: `status:draft,published` matches either status.
+Separate the values with `,` and no spaces.
+A list can have up to 50 values.
 So `status:draft, published` and `status:draft ,published` are both a 400.
 A list works on `string`, `keyword`, and `enum` fields only.
 On any other type it is a 400, so `published:true,false` is a 400.
@@ -159,9 +171,8 @@ Bare text cannot end with `,`, so `welcome, onboarding` is a 400 at the comma.
 ### Null and empty values
 
 `field:null` matches items where the field has no value, and `-field:null` matches items where it has one.
-Every Templates field always has a value.
-`field:=null` is the same as `field:null`.
-`null` is not case-sensitive.
+On Templates, every field always has a value, so `null` finds nothing.
+`field:=null` is the same as `field:null`, in upper or lower case.
 To search for the text `null`, quote it: `name:"null"`.
 A `null` inside a list, a range, or a comparison is a 400.
 
@@ -174,19 +185,19 @@ So `name:""`, `id:=abc,""`, and `""` on any other field type are each a 400.
 
 Whitespace between two terms means `AND`, so `welcome status:published` and `welcome AND status:published` are the same query.
 `OR` matches when either term matches.
-`NOT`, or `-` directly before a term, negates the term.
+`NOT`, or `-` directly before a term, excludes what the term matches.
 Parentheses group terms, up to five levels deep.
 
-`OR` binds more tightly than `AND`, so `welcome onboarding OR signup` means `welcome AND (onboarding OR signup)`.
-Add parentheses to make the grouping clear:
+Search groups `OR` before `AND`, so `welcome onboarding OR signup` means `welcome AND (onboarding OR signup)`.
+Many languages do the opposite, so add parentheses to make the grouping clear:
 
 * `(name:welcome OR name:onboarding) status:published`
 * `welcome (status:draft OR has_draft:true)`
 * `NOT (status:draft OR status:published_with_draft)`
 
-The keywords `AND`, `OR`, and `NOT` are uppercase.
-Lowercase `and`, `or`, and `not` are text.
-A keyword is a keyword everywhere outside quotes, including after `:` or `:=`, so `name:AND` is a 400.
+Write the keywords `AND`, `OR`, and `NOT` in uppercase.
+Lowercase `and`, `or`, and `not` are ordinary text.
+Outside quotes, an uppercase keyword is always a keyword, even after `:` or `:=`, so `name:AND` is a 400.
 To search for the word, quote it: `name:"AND"`.
 A keyword needs whitespace after it: `NOT (status:draft OR has_draft:true)` works, and `NOT(status:draft)` is a 400.
 Two terms need whitespace between them too, so `(welcome)(email)` and `"welcome"email` are each a 400.
@@ -195,7 +206,7 @@ A query cannot end with a keyword, so `welcome AND` is a 400.
 ### Negation
 
 `-` and `NOT` negate a qualifier, bare text, or a group in parentheses.
-Each term takes one negation:
+A term can have only one negation:
 
 * `-status:draft OR name:welc` means `(NOT status:draft) OR name:welc`.
 * `-(status:draft OR status:published)` negates the group.
@@ -214,14 +225,14 @@ On any other type, they are a 400.
 
 A range needs both edges.
 For a range with one edge, use `:>=` or `:<=`.
-A range whose first edge is after its second edge is a 400 rather than an empty page.
-A value that holds `..` must be quoted.
+If the first edge is after the second, the request is a 400.
+Quote a value that contains `..`.
 Outside a qualifier, `..` is ordinary text, so a bare `2026-01-01..2026-06-30` is one word of bare text.
 
 ### Dates
 
 A date is `YYYY-MM-DD`, such as `2026-01-01`, or a date and a time, `YYYY-MM-DDThh:mm`, with optional seconds and optional milliseconds, such as `"2026-01-01T09:30:00.000"`.
-A date and time holds colons, so quote it.
+A date and time contains colons, so quote it.
 A date and time can end with `Z` or an offset from `-12:00` to `+14:00`, such as `"2026-01-01T09:30-05:00"`.
 
 A date or time with no offset is UTC.
@@ -236,13 +247,13 @@ A date that does not exist, such as `2026-02-30`, or a time that does not exist,
 
 A number is digits, with an optional leading `-` and an optional decimal part: `-12`, `0.5`, `007`.
 Other forms, such as `1e3` and `0x10`, are a 400.
-So is a number that search cannot store exactly: an integer larger than 2<sup>53</sup>, or a decimal more precise than a 64-bit floating-point number.
-No Templates field is a `number` field.
+A number that search cannot store exactly is also a 400: an integer larger than 2<sup>53</sup>, or a decimal more precise than a 64-bit floating-point number.
+Templates has no `number` fields.
 
 ### Field names and values
 
-Field names are case-sensitive, and are written as the field table prints them.
-An unknown field is a 400 that names the nearest field, so `nmae:welc` is a 400 instead of a text search.
+Field names are case-sensitive. Write them as they appear in the field table.
+An unknown field, such as `nmae:welc`, is a 400, and the error names the nearest field.
 
 `enum` and `boolean` fields accept only the values the field table lists.
 An unknown value is a 400, so `status:archived`, `published:maybe`, and `published:1` are each a 400.
@@ -255,7 +266,7 @@ This is the query grammar in EBNF, using the RFC 5234 ABNF core rules (`ALPHA`, 
 A terminal with the `%s` prefix is case-sensitive.
 A plain quoted terminal is not, which is why `null` is not case-sensitive and `AND` is.
 `except` subtracts from the production on its left, comparing the whole token the production matched and never a prefix, so `ANDROID`, `ORDER`, and `nullify` are ordinary words.
-Scope is every item your API key can see.
+In the comments, Scope means every item your API key can see.
 
 The syntax runs over tokens:
 
@@ -315,46 +326,45 @@ value-structural = "," | "<" | ">" | "*" | "?" | "/"
 | Values in a query                      | 100   |
 | Length of one value                    | 1,024 bytes, in UTF-8 |
 | Results on a page                      | 1,000 |
-| Request body                           | 64 KB |
+| Request body                           | 64 KiB |
 
-A term is a qualifier or bare text, counted before bare text expands to the Default fields.
-A list counts as one term.
+A qualifier counts as one term, and so does a list.
+Bare text also counts as one term, however many Default fields it searches.
 The nesting limit counts depth, not the number of parentheses, so `(welcome) (email) (promo) (sale) (summer) (winter)` has a depth of one, and `((((((welcome))))))` has a depth of six and is a 400.
 
-The values in a query count every value in every term.
-Bare text counts once for each Default field it searches, which is four times on Templates.
+The limit on values in a query counts every value in every term.
+Here, bare text counts once for each Default field it searches, which is four times on Templates.
 
-The value length is measured after escapes are resolved and after the query is normalized to Unicode NFC.
-The same visible text is therefore measured the same way however it was typed.
+Search measures the length of a value after it resolves escapes and normalizes the query to Unicode NFC, so the same visible text always has the same length.
 
 ## Consistency
 
 Search results are eventually consistent.
-A change to an item typically appears in search within a few seconds of the write.
-To read an item as you last wrote it, retrieve it by its ID, such as with [Retrieve a Template](/api/templates/#templates-get-retrieve-a-template), `GET /api/v1/templates/{id}`.
+When you change an item, search typically shows the change within a few seconds.
+To read an item right after you change it, retrieve it by its ID, such as with [Retrieve a Template](/api/templates/#templates-get-retrieve-a-template), `GET /api/v1/templates/{id}`.
 
 ## Pagination
 
 Search returns one page at a time.
 To get the next page, send the same `query` and `sort` again, with `cursor` set to the `next_cursor` value of the page you have.
-A response with no `next_cursor` is the last page.
+The last page has no `next_cursor`.
 
-A cursor is opaque.
-It works only with the `query` and the `sort` that produced it, and only for the same set of items the request can see, which the API key and the `X-MSYS-SUBACCOUNT` header decide.
-A cursor sent with any of them changed is a 400 with the code `invalid_cursor`.
-`include` and `per_page` can change from one page to the next.
+Treat a cursor as an opaque string: do not read or change it.
+A cursor works only with the same `query`, the same `sort`, and the same set of items the request can see. The API key and the `X-MSYS-SUBACCOUNT` header decide that set.
+If any of them changes, the request is a 400 with the code `invalid_cursor`.
+You can change `include` and `per_page` from one page to the next.
 
-There is no previous-page cursor.
+There is no cursor for the previous page.
 To go back, keep the cursors of the pages you have read.
 To start from the last result, reverse the `direction` of `sort`.
 
-## Response envelope
+## Response
 
 A search returns `results`, an array of items, and `next_cursor`, the cursor for the next page.
-With `"include": ["total_count"]`, it also returns `total_count`, the number of items the query matches.
-`total_count` counts up to 10,000, so a query that matches more items returns `10000`.
-Without `include`, the response has no `total_count`.
-The fields inside each item belong to the resource.
+Each resource has its own fields inside an item.
+
+With `"include": ["total_count"]`, the response also has `total_count`, the number of items the query matches.
+Search counts up to 10,000, so a query that matches more items returns `10000`.
 
 ```
 {
@@ -366,10 +376,35 @@ The fields inside each item belong to the resource.
 }
 ```
 
+### Highlights
+
+With `"include": ["highlight"]`, each result has a `highlight` object that shows where the query matches, so you can mark the matches in your own interface.
+Its keys are the names of the `string` fields that match. Each value is an array of ranges, in ascending order, that never overlap or touch.
+A range goes from `start` up to, but not including, `end`.
+
+This is a result for the query `welc`:
+
+```
+{
+  "id": "welcome-email",
+  "name": "Welcome Email",
+  "highlight": {
+    "name": [{ "start": 0, "end": 4 }],
+    "id": [{ "start": 0, "end": 4 }]
+  }
+}
+```
+
+`start` and `end` count UTF-16 code units, as JavaScript's `String.prototype.slice` does. They do not count the way an error's [`position`](#header-error-positions) does.
+
+Search highlights bare text and `:` matches. It does not highlight `:=` matches or negated terms.
+A field with no highlighted match is left out, so a query such as `status:draft` returns an empty `highlight` object.
+If the query is empty, results have no `highlight`.
+
 ## Errors
 
 An error returns an `errors` array in the [standard format](/api/#header-errors).
-A query error carries `position`, the 0-based offset in the query where the problem starts.
+An error in the query also has a `position`, which is where the problem starts in the query, counted from 0.
 
 ```
 {
@@ -385,22 +420,22 @@ A query error carries `position`, the 0-based offset in the query where the prob
 
 | Status | Code                   | Cause |
 |--------|------------------------|-------|
-| 400    | `invalid_search_query` | The query does not follow the query language, exceeds a limit, or uses a field the API key cannot query. The error carries a `position`. |
+| 400    | `invalid_search_query` | The query does not follow the query language, exceeds a limit, or uses a field the API key cannot query. The error has a `position`. |
 | 400    | `invalid_param`        | The body is not a JSON object, repeats a key, or has a field outside its bounds, such as two `sort` objects or a `per_page` of 0. |
 | 400    | `invalid_cursor`       | The cursor was issued for a different query, sort, or set of items the request can see. |
 | 401    |                        | The API key is missing or not valid. |
 | 405    |                        | The URL does not accept the method. |
-| 413    |                        | The body is larger than 64 KB. |
+| 413    |                        | The body is larger than 64 KiB. |
 | 429    |                        | Too many requests. See [Rate Limiting](/api/#header-rate-limiting). |
-| 503    |                        | Search is not available, or the search timed out. The response carries a `Retry-After` header with the number of seconds to wait. A search never returns a partial page. |
+| 503    |                        | Search is not available, or the search timed out. The response has a `Retry-After` header with the number of seconds to wait. A search never returns a partial page. |
 
-A query that search refuses as too complex to run is a 400 `invalid_search_query` with no `position`, because no one place in the query causes it.
-The limits keep a query from reaching that point.
+If a query is too complex to run, the error is a 400 `invalid_search_query` with no `position`, because no single part of the query is the cause.
+The [limits](#header-limits) are there to prevent this.
 
 ### Error positions
 
-`position` counts Unicode scalar values, which are code points, not bytes and not UTF-16 code units, in the query as you sent it.
-The position is where the token that caused the error starts:
+`position` counts Unicode code points in the query as you sent it, not bytes or UTF-16 code units.
+It is where the token that caused the error starts:
 
 | Query                 | Position | Why |
 |-----------------------|----------|-----|
@@ -413,11 +448,11 @@ The position is where the token that caused the error starts:
 | `welcome AND`         | 8        | Nothing follows the `AND` at 8. |
 | `- welcome`           | 0        | Whitespace follows the `-` at 0. |
 
-A query error that exceeds a limit names the first item past the limit: the 11th term, the 51st value in a list, or the sixth `(`.
+When a query goes over a limit, `position` is the first item past the limit: the 11th term, the 51st value in a list, or the sixth `(`.
 
-The query is checked for syntax first, then for limits, then for field types and API key access.
-So the first syntax error is reported even when the query also has a later error.
-For example, `(status:nope` is a 400 at 0, for the parenthesis that is not closed, and not at 8 for the unknown status.
+Search checks the syntax first, then the limits, then the field types and what the API key can query.
+It reports only the first error it finds.
+For example, `(status:nope` is a 400 at 0, for the parenthesis that is not closed, and not at 8, for the unknown status.
 
 ## Templates fields
 
@@ -440,8 +475,7 @@ Search on Templates with [Search Templates](/api/templates/#templates-query-sear
 The Default fields are `name`, `id`, `subaccount_id`, and `description`.
 Bare text searches these four fields.
 
-An alias works the same way as the field it names, in every respect.
-So `subaccount:5`, `subaccount:=5`, and `last_updated:>2025-10-10` all work.
+An alias works exactly like the field it names, so `subaccount:5`, `subaccount:=5`, and `last_updated:>2025-10-10` all work.
 
 The API key and the `X-MSYS-SUBACCOUNT` header decide which templates a search can see, as they do for [List all Templates](/api/templates/#templates-get-list-all-templates):
 
@@ -452,10 +486,10 @@ The API key and the `X-MSYS-SUBACCOUNT` header decide which templates a search c
 | primary account | a subaccount ID     | the subaccount's templates, and the primary account's templates shared with subaccounts |
 | subaccount      | not set             | the subaccount's templates, and the primary account's templates shared with subaccounts |
 
-A query can narrow this set. It cannot widen it.
+A query can narrow this set, but it cannot widen it.
 
-A `subaccount_id` qualifier works only with a primary account API key sent without the `X-MSYS-SUBACCOUNT` header.
-Otherwise it is a 400, and bare text skips `subaccount_id`.
+To use `subaccount_id` in a query, use a primary account API key and leave out the `X-MSYS-SUBACCOUNT` header.
+In any other request, a `subaccount_id` qualifier is a 400, and bare text skips the field.
 With the `X-MSYS-SUBACCOUNT` header set to a subaccount ID, `shared_with_subaccounts:false` returns the same templates as the `shared_with_subaccounts=false` parameter of [List all Templates](/api/templates/#templates-get-list-all-templates).
 
 Sort by `last_update_time` or `created_at`.
