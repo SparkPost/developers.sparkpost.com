@@ -17,26 +17,26 @@ If needed, it's also possible to update the published version of a template dire
 
 ## Pagination
 
-[List all Templates](#templates-get-list-all-templates) supports pagination through the `cursor` and `per_page` query parameters.
-Pagination is optional. Without `cursor`, the response contains up to your first 50,000 templates. Paginated requests have no such limit, so they can list every template.
+[List all Templates](#templates-get-list-all-templates) can return your templates one page at a time.
+Pagination is optional. Without it, the response has up to your first 50,000 templates. With it, you can list every template.
 
-Set `cursor` to `initial` to retrieve the first page. Passing `cursor` turns on pagination.
-The `per_page` query parameter sets the number of templates to return in a single page. It defaults to 25, supports a maximum value of 100, and is ignored without `cursor`.
+To get the first page, set the `cursor` query parameter to `initial`.
+To set the number of templates on a page, use `per_page`. The default is 25 and the maximum is 100. Without `cursor`, `per_page` has no effect.
 
-Each page includes a `links` object. `links.next` is the URL of the next page.
-It is prefilled with the `cursor` for that page, and with `per_page` and any `draft` or `shared_with_subaccounts` filters you supplied with the original request.
-The cursor is opaque. Take it from `links.next` rather than building it yourself.
+Each page has a `links` object. To get the next page, request the URL in `links.next`.
+The URL already has the `cursor` for that page, your `per_page`, and any `draft` or `shared_with_subaccounts` filter from your first request.
+Always take the cursor from `links.next`. Do not build it yourself.
 
-On the last page, the `links` object has no `next` key.
-When the last page is exactly full, `links.next` is still present, and following it returns an empty `results` array with no `next` key.
+The last page has no `links.next`.
+If the last page is exactly full, it still has a `links.next`. That URL returns an empty `results` array and no `links.next`.
 
-Paginated results are in no particular order. The response has no total count.
+Paginated results are in no particular order, and the response has no total count.
 
 + Data Structure: Paginated Response
     + results (array) - A page of templates that match the request's filters.
     + links (object)
         + next (string)
-            A URL that can be used to retrieve the next page of results. Will be prefilled with the appropriate value for the `cursor` query parameter, as well as `per_page` and any `draft` or `shared_with_subaccounts` filters supplied with the original request. Not present on the last page.
+            The URL of the next page. It has the `cursor` for that page, your `per_page`, and any `draft` or `shared_with_subaccounts` filter from your first request. Not present on the last page.
 
 + Sample
     ```
@@ -518,13 +518,13 @@ Deletes both published and draft versions of a template.
 
 ### List all Templates [GET /v1/templates{?draft,shared_with_subaccounts,cursor,per_page}]
 
-Returns an array of your templates. Without the `cursor` parameter, the array contains up to your first 50,000 templates. Passing `cursor` [paginates](#header-pagination) the results.
+Returns an array of your templates. Without `cursor`, the array has up to your first 50,000 templates. To list more, use `cursor` to [paginate](#header-pagination) the results.
 
 + Parameters
     + draft (optional, boolean, `true`) ... If true, returns the draft templates. If false, returns the published templates. When not provided, returns the most recently edited templates (draft or published).
     + shared_with_subaccounts (optional, boolean, `true`) ... If true, returns only shared templates. If false, returns only non-shared templates.
-    + cursor (optional, string) ... A cursor provided in the `links` object of a page of results, used to get the next page of results. Set this parameter to `initial` to retrieve the first page of results. Passing this parameter will cause results to be [paginated](#header-pagination).
-    + per_page (optional, number) - Limits the number of templates returned in each [page](#header-pagination). The maximum allowed value is 100. Ignored without `cursor`.
+    + cursor (optional, string) ... The page to return. Set it to `initial` for the first page. For the next page, use the cursor in `links.next`. When you set `cursor`, the results are [paginated](#header-pagination).
+    + per_page (optional, number) - The number of templates on each [page](#header-pagination). The maximum is 100. Ignored without `cursor`.
         + Default: 25
 
 + Request
