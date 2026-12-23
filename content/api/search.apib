@@ -67,12 +67,12 @@ These queries all search Templates:
 | Query                                                        | Finds templates that |
 |--------------------------------------------------------------|----------------------|
 | `welcome`                                                    | have `welcome` in the name, ID, subaccount ID, or description |
-| `welcome status:published`                                   | have `welcome` in one of those fields and are published |
+| `welcome status:published`                                   | have `welcome` in one of those fields and whose [latest version is published](#header-template-status) |
 | `v2-fr subaccount_id:5`                                      | have `v2-fr` in one of those fields and belong to subaccount 5 |
 | `name:welc`                                                  | have `welc` anywhere in the name |
 | `id:=welcome`                                                | have the ID `welcome`, and not `welcome-v2` |
 | `name:"welcome email"`                                       | have `welcome email`, with the space, anywhere in the name |
-| `(name:welcome OR name:onboarding) status:draft,published`   | have `welcome` or `onboarding` in the name, and are drafts or published |
+| `(name:welcome OR name:onboarding) status:draft,published`   | have `welcome` or `onboarding` in the name, and the status `draft` or `published` |
 | `-status:draft last_update_time:>=2026-01-01`                | are not drafts and were last updated on or after 1 January 2026 |
 | `last_update_time:2026-01-01..2026-06-30`                    | were last updated between 1 January and 30 June 2026, both days included |
 
@@ -138,6 +138,8 @@ To search for text that contains one of them, put the text in double quotes: `na
 Inside a qualifier value, these characters also have a special meaning: `,`, `<`, `>`, `*`, `?`, `/`, and the sequence `..`.
 Quote a value that contains one of them: `name:"a/b test"`.
 In bare text they are ordinary characters, so `welcome,email` is one search for the text `welcome,email`.
+
+Bare text also cannot start with `-`, `.`, or `,`, so quote it when it does: `".com"`.
 
 Every other character is ordinary text, so `Don't miss out`, `[Draft] Welcome`, and `2+2=4` need no quotes.
 A `~` directly after the colon of a qualifier is a 400.
@@ -474,6 +476,19 @@ Search on Templates with [Search Templates](/api/templates/#templates-query-sear
 
 The Default fields are `name`, `id`, `subaccount_id`, and `description`.
 Bare text searches these four fields.
+
+### Template status
+
+A template can have a draft and a published version at the same time, so `status` has three values:
+
+| `status`               | The template |
+|------------------------|--------------|
+| `draft`                | has never been published |
+| `published`            | is published, and has no newer changes |
+| `published_with_draft` | is published, and has newer changes that are not published yet |
+
+`published:true` finds the same templates as `status:published`.
+To find every template that has a published version, use `has_published:true`.
 
 An alias works exactly like the field it names, so `subaccount:5`, `subaccount:=5`, and `last_updated:>2025-10-10` all work.
 
