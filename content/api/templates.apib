@@ -24,19 +24,22 @@ To get the first page, set the `cursor` query parameter to `initial`.
 To set the number of templates on a page, use `per_page`. The default is 25 and the maximum is 100. Without `cursor`, `per_page` has no effect.
 
 Each page has a `links` object. To get the next page, request the URL in `links.next`.
-The URL already has the `cursor` for that page, your `per_page`, and any `draft` or `shared_with_subaccounts` filter from your first request.
+The URL already has the `cursor` for that page and your `per_page`.
 Always take the cursor from `links.next`. Do not build it yourself.
 
 The last page has no `links.next`.
 If the last page is exactly full, it still has a `links.next`. That URL returns an empty `results` array and no `links.next`.
 
+You cannot filter paginated results. A request that has `cursor` and also `draft` or `shared_with_subaccounts` returns a 400.
+Instead, list every page and filter the templates yourself, with the `has_draft`, `has_published`, and `shared_with_subaccounts` values in the results.
+
 Paginated results are in no particular order, and the response has no total count.
 
 + Data Structure: Paginated Response
-    + results (array) - A page of templates that match the request's filters.
+    + results (array) - A page of templates.
     + links (object)
         + next (string)
-            The URL of the next page. It has the `cursor` for that page, your `per_page`, and any `draft` or `shared_with_subaccounts` filter from your first request. Not present on the last page.
+            The URL of the next page. It has the `cursor` for that page and your `per_page`. Not present on the last page.
 
 + Sample
     ```
@@ -65,7 +68,7 @@ Paginated results are in no particular order, and the response has no total coun
             }
         ],
         "links": {
-            "next": "/api/v1/templates?cursor=WyAxLCA0OSwgMCwgIm1hc3Rlcl8yIiBd&per_page=2&draft=true&shared_with_subaccounts=true"
+            "next": "/api/v1/templates?cursor=WyAxLCA0OSwgMCwgIm1hc3Rlcl8yIiBd&per_page=2"
         }
     }
     ```
@@ -521,8 +524,8 @@ Deletes both published and draft versions of a template.
 Returns an array of your templates. Without `cursor`, the array has up to your first 50,000 templates. To list more, use `cursor` to [paginate](#header-pagination) the results.
 
 + Parameters
-    + draft (optional, boolean, `true`) ... If true, returns the draft templates. If false, returns the published templates. When not provided, returns the most recently edited templates (draft or published).
-    + shared_with_subaccounts (optional, boolean, `true`) ... If true, returns only shared templates. If false, returns only non-shared templates.
+    + draft (optional, boolean, `true`) ... If true, returns the draft templates. If false, returns the published templates. When not provided, returns the most recently edited templates (draft or published). Cannot be used with `cursor`.
+    + shared_with_subaccounts (optional, boolean, `true`) ... If true, returns only shared templates. If false, returns only non-shared templates. Cannot be used with `cursor`.
     + cursor (optional, string) ... The page to return. Set it to `initial` for the first page. For the next page, use the cursor in `links.next`. When you set `cursor`, the results are [paginated](#header-pagination).
     + per_page (optional, number) - The number of templates on each [page](#header-pagination). The maximum is 100. Ignored without `cursor`.
         + Default: 25
@@ -571,7 +574,7 @@ Returns an array of your templates. Without `cursor`, the array has up to your f
 
 + Response 200 (application/json)
 
-    The first page of two templates, from a request with `cursor=initial&per_page=2` added to the query string.
+    The first page of two templates, from a request with the query string `cursor=initial&per_page=2` and no filters.
 
     + Body
 
@@ -600,7 +603,7 @@ Returns an array of your templates. Without `cursor`, the array has up to your f
                     }
                 ],
                 "links": {
-                    "next": "/api/v1/templates?cursor=WyAxLCA0OSwgMCwgIm1hc3Rlcl8yIiBd&per_page=2&draft=true&shared_with_subaccounts=true"
+                    "next": "/api/v1/templates?cursor=WyAxLCA0OSwgMCwgIm1hc3Rlcl8yIiBd&per_page=2"
                 }
             }
 
