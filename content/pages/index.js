@@ -28,7 +28,6 @@ import cSharp from 'assets/libraries/c-sharp.png'
 
 import RawCode from 'components/icons/Code'
 import RawNotes from 'components/icons/Notes'
-import RawPeople from 'components/icons/People'
 
 const Code = styled(props => <RawCode viewBox="-3 -3 30 30" {...props} />)`
   && {
@@ -45,15 +44,6 @@ const Notes = styled(props => <RawNotes viewBox="-3 -3 30 30" {...props} />)`
     background: ${color('blue')};
     border-radius: 50%;
     border: 3px solid ${lighten(0.25, color('blue'))};
-    box-sizing: content-box;
-  }
-`
-const People = styled(props => <RawPeople viewBox="-3 -3 30 30" {...props} />)`
-  && {
-    fill: ${grayscale('white')};
-    background: ${color('mustard')};
-    border-radius: 50%;
-    border: 3px solid ${lighten(0.25, color('mustard'))};
     box-sizing: content-box;
   }
 `
@@ -236,7 +226,7 @@ const IndexPage = props => {
               <Panel sectioned style={{ padding: `1rem 1.5rem .75rem` }}>
                 <Resources />
                 <Row>
-                  <Column xs={12} sm={4}>
+                  <Column xs={12} sm={6}>
                     <SectionLink to="/api">
                       <SectionTitle>
                         <Code /> API Reference
@@ -247,24 +237,13 @@ const IndexPage = props => {
                       </p>
                     </SectionLink>
                   </Column>
-                  <Column xs={12} sm={4}>
+                  <Column xs={12} sm={6}>
                     <SectionLink to="https://sparkpost.com/docs">
                       <SectionTitle>
                         <Notes /> Documentation
                       </SectionTitle>
                       <p>
                         Understand SparkPost and how to use it most effectively.
-                      </p>
-                    </SectionLink>
-                  </Column>
-                  <Column xs={12} sm={4}>
-                    <SectionLink to="https://slack.sparkpost.com">
-                      <SectionTitle>
-                        <People /> Community
-                      </SectionTitle>
-                      <p>
-                        Join a community happy to help with code or other
-                        questions you might have!
                       </p>
                     </SectionLink>
                   </Column>

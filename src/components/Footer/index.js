@@ -5,7 +5,6 @@ import { grayscale } from 'utils/colors'
 import { uppercase, weight } from 'utils/fonts'
 import { Container, Row, Column } from 'components/Grid'
 import Link from 'components/Link'
-import Button from 'components/Button'
 
 const Footer = styled.footer`
   background: ${grayscale('dark')};
@@ -52,19 +51,6 @@ const Item = styled(props => (
   font-size: 0.9rem;
   color: inherit;
   font-weight: ${weight('normal')};
-`
-
-const SubscribeForm = styled.form`
-  display: flex;
-  width: 100%;
-`
-
-const EmailInput = styled.input`
-  width: 100%;
-  padding: 0 0.5rem;
-  font-size: 0.9rem;
-  line-height: 1rem;
-  border: none;
 `
 
 const SocialIcons = styled.ul`
@@ -142,13 +128,6 @@ export default () => (
             </List>
           </FooterColumn>
           <FooterColumn md={5} mdOffset={1} xs={10} smOffset={0} xsOffset={1}>
-            <Header>Subscribe to our newsletter</Header>
-            <div>
-              <SubscribeForm>
-                <EmailInput type="text" placeholder="Subscribe" />
-                <Button primary>Submit</Button>
-              </SubscribeForm>
-            </div>
             <SocialIcons>
               <SocialIcon
                 to="https://www.facebook.com/sparkpost/"
@@ -174,11 +153,6 @@ export default () => (
                 to="https://www.slideshare.net/SparkPost"
                 icon="slideshare"
                 alt="Slideshare"
-              />
-              <SocialIcon
-                to="https://slack.sparkpost.com/"
-                icon="slack"
-                alt="Slack"
               />
               <SocialIcon
                 to="https://github.com/SparkPost"

@@ -122,7 +122,6 @@ class Header extends Component {
             <NavLink to="https://docs.sparkpost.com/docs">
               Documentation
             </NavLink>
-            <NavLink to="https://slack.sparkpost.com">Slack</NavLink>
             <NavLink to="https://status.sparkpost.com" target="_blank">
               <span>
                 <StatusIcon /> Status
