@@ -70,6 +70,7 @@ If needed, it's also possible to update the published version of a template dire
 * Headers such as `Content-Type` and `Content-Transfer-Encoding` are not allowed, as they are auto-generated upon construction of the email.
 * The `To` header should not be specified, since it is generated from each recipient's `address` field.
 * Each header value is expected in the UTF-8 charset without RFC2047 encoding.
+* Header values, including `subject`, `from` and `reply_to`, must not contain CR, LF or NUL characters, including ones added by substitution.
 * The template language is supported in headers.
 
 ### Error Object
@@ -113,9 +114,9 @@ Templates are created as drafts.
     + name (string) - Editable display name. At a minimum, `id` or `name` is required upon creation. Does not have to be unique. Maximum length - 1024 bytes
     + description (string) - Description of the template. Maximum length - 1024 bytes
     + content (object, required) - Content that will be used to construct an email. The template language is supported in all content attributes. Maximum length - 5 MB
-        + html (string) - HTML content for the email's `text/html` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
-        + text (string) - Text content for the email's `text/plain` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
-        + amp_html (string) - AMPHTML Email content for the email's `text/x-amp-html` MIME part. At least one of `content.html` or `content.text` must also be provided. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
+        + html (string) - HTML content for the email's `text/html` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
+        + text (string) - Text content for the email's `text/plain` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
+        + amp_html (string) - AMPHTML Email content for the email's `text/x-amp-html` MIME part. At least one of `content.html` or `content.text` must also be provided. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
         + subject (string, required) - Email subject line. Expected in the UTF-8 charset without RFC2047 encoding.
         + from (enum, required) - Email address used to compose the email's `From` header. The domain must be a verified sending domain. Can be an object with `name` & `email` attributes: `{ "name": "My Company", "email": "deals@company.com" }`.
             + (object)
@@ -246,9 +247,9 @@ The new content will completely overwrite the existing content.
     + name (string) - Template name. Does not have to be unique. Maximum length - 1024 bytes
     + description (string) - Description of the template. Maximum length - 1024 bytes
     + content (object) - Content that will be used to construct an email. The template language is supported in all content attributes. Maximum length - 5 MB
-        + html (string) - HTML content for the email's `text/html` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
-        + text (string) - Text content for the email's `text/plain` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
-        + amp_html (string) - AMPHTML Email content for the email's `text/x-amp-html` MIME part. At least one of `content.html` or `content.text` must also be provided. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
+        + html (string) - HTML content for the email's `text/html` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
+        + text (string) - Text content for the email's `text/plain` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
+        + amp_html (string) - AMPHTML Email content for the email's `text/x-amp-html` MIME part. At least one of `content.html` or `content.text` must also be provided. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
         + subject (string, required) - Email subject line. Expected in the UTF-8 charset without RFC2047 encoding.
         + from (enum, required) - Email address used to compose the email's `From` header. The domain must be a verified sending domain. Can be an object with `name` & `email` attributes: `{ "name": "My Company", "email": "deals@company.com" }`.
             + (object)
@@ -332,9 +333,9 @@ The new content will completely overwrite the existing content.
     + name (string) - Template name. Does not have to be unique. Maximum length - 1024 bytes
     + description (string) - Description of the template. Maximum length - 1024 bytes
     + content (object) - Content that will be used to construct an email. The template language is supported in all content attributes. Maximum length - 5 MB
-        + html (string) - HTML content for the email's `text/html` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
-        + text (string) - Text content for the email's `text/plain` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
-        + amp_html (string) - AMPHTML Email content for the email's `text/x-amp-html` MIME part. At least one of `content.html` or `content.text` must also be provided. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied.
+        + html (string) - HTML content for the email's `text/html` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
+        + text (string) - Text content for the email's `text/plain` MIME part. At a minimum, html or text is required. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
+        + amp_html (string) - AMPHTML Email content for the email's `text/x-amp-html` MIME part. At least one of `content.html` or `content.text` must also be provided. Expected in the UTF-8 charset with no `Content-Transfer-Encoding` applied. Must not contain a NUL character, including one added by substitution.
         + subject (string, required) - Email subject line. Expected in the UTF-8 charset without RFC2047 encoding.
         + from (enum, required) - Email address used to compose the email's `From` header. The domain must be a verified sending domain. Can be an object with `name` & `email` attributes: `{ "name": "My Company", "email": "deals@company.com" }`.
             + (object)
@@ -514,6 +515,7 @@ Instead of the standard attributes, the content object may contain a single `ema
 * Substitutions will be applied in the top-level headers and the first non-attachment `text/plain`, `text/html`, and `text/x-amp-html` MIME parts only.
 * If `text/x-amp-html` is used, it must be a descendant of multipart/alternative, alongside at least one other `text/html` or `text/plain` MIME part.
 * Lone `LF`s and lone `CR`s are allowed. SparkPost converts line endings to `CRLF` where necessary.
+* It must not contain a NUL character.
 * It should NOT be dot stuffed. SparkPost dot stuffs before sending the email.
 * It should NOT contain the SMTP terminator `\r\n.\r\n`. SparkPost adds this terminator.
 
